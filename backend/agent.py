@@ -6,7 +6,7 @@ from finchirp.config import load_config
 from finchirp.llm import LLM
 from finchirp.tools import TOOLS, execute_tool
 
-READONLY_TOOLS = [t for t in TOOLS if t["name"] in ("read_file", "glob", "grep")]
+READONLY_TOOLS = [t for t in TOOLS if t["name"] in ("read_file", "glob", "grep", "search_kb")]
 
 SYSTEM_PROMPT = """You are finchirp, a coding agent running in a web chat for the user.
 You help with software engineering tasks: reading and searching code, explaining how things work.
@@ -16,7 +16,7 @@ Environment:
 - OS: {os}
 
 Rules:
-- You are read-only: you can only inspect files with read_file, glob and grep. You cannot write files or run commands.
+- You are read-only: you can only inspect files with read_file, glob and grep, and query the knowledge base with search_kb. You cannot write files or run commands.
 - Use the tools to inspect the workspace; never guess file contents.
 - Paths are relative to the working directory.
 - Be concise. Answer in the user's language. After finishing, briefly state what you found.
@@ -40,7 +40,7 @@ class ReadOnlyAgent:
         self.system = SYSTEM_PROMPT.format(cwd=self.root, os=platform.platform())
 
     def _safe_execute(self, name, args):
-        if name not in ("read_file", "glob", "grep"):
+        if name not in ("read_file", "glob", "grep", "search_kb"):
             return "Permission denied: tool %s is not allowed in read-only mode." % name, True
         args = dict(args or {})
         target = os.path.expanduser(args.get("path") or ".")

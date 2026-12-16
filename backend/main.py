@@ -10,9 +10,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from agent import ReadOnlyAgent
+from finchirp.config import load_config
 from finchirp.llm import LLMError
 
-ROOT = os.environ.get("WEB_AGENT_ROOT", r"D:\editing\finchirp")
+ROOT = os.environ.get("WEB_AGENT_ROOT") or load_config()["workspace"]
 TOKEN = os.environ.get("WEB_AGENT_TOKEN", "")
 ORIGINS = [o.strip() for o in os.environ.get("WEB_AGENT_ORIGINS", "*").split(",") if o.strip()]
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
